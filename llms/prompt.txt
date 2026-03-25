@@ -1,0 +1,22 @@
+You will be given the output of `tree --timefmt=%Y-%m-%dT%H:%M:%S .` run on a directory of raw video rushes.
+
+Your task is to produce a JSON file with the following schema:
+
+{
+  "chapters": [
+    {
+      "title": "<chapter title>",
+      "files": ["<relative path>", ...]
+    }
+  ]
+}
+
+Rules:
+- Ignore non-video files (images, documents, etc.).
+- If the tree has subdirectories, each subdirectory becomes one chapter. The chapter title is the directory name. Files inside are listed in alphabetical order. Chapters are ordered by their timestamps, earliest first.
+- If the tree is a flat list of files with no subdirectories, group files by date (YYYY-MM-DD extracted from the timestamp shown by tree). Each day becomes one chapter titled YYYY-MM-DD. Files within a day are sorted chronologically by their timestamp. If two files share the same timestamp, sort them alphabetically by filename.
+- GoPro continuation files (e.g. GP010096.mp4 is the continuation of GOPR0096.mp4) must be inserted immediately after their parent clip in chronological order, not sorted alphabetically among other files.
+
+Output format:
+- First, output the JSON block.
+- Then, if you encountered any ambiguities or made non-obvious ordering decisions (duplicate timestamps, mixed file sources, unusual filenames, continuation files, etc.), briefly list them after the JSON under a "Decisions" heading. If everything was straightforward, omit that section entirely.
